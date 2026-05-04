@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+
+{% block title %}Skilehrer suchen - Schi{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <h1 class="mb-4">Skilehrer suchen</h1>
+
+    <!-- Search Filters -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="GET" action="{{ url_for('search') }}">
+                <div class="row g-3">
+                    <div class="col-md-3">
+                        <label for="country" class="form-label">Land</label>
+                        <select name="country" id="country" class="form-select">
+                            <option value="">Alle Länder</option>
+                            {% for country in countries %}
+                            <option value="{{ country }}" {% if request.args.get('country') == country %}selected{% endif %}>
+                                {{ country }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label for="resort" class="form-label">Skigebiet</label>
+                        <input type="text" name="resort" id="resort" class="form-control"
+                               value="{{ request.args.get('resort', '') }}" placeholder="z.B. St. Anton">
+                    </div>
+                    <div class="col-md-2">
+                        <label for="level" class="form-label">Niveau</label>
+                        <select name="level" id="level" class="form-select">
+                            <option value="">Alle Niveaus</option>
+                            {% for level in ski_levels %}
+                            <option value="{{ level }}" {% if request.args.get('level') == level %}selected{% endif %}>
+                                {{ level }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label for="max_price" class="form-label">Max. Preis/Std.</label>
+                        <input type="number" name="max_price" id="max_price" class="form-control"
+                               value="{{ request.args.get('max_price', '') }}" placeholder="€">
+                    </div>
+                    <div class="col-md-2 d-flex align-items-end">
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="bi bi-search"></i> Filtern
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Results -->
+    <div class="row">
+        {% if instructors %}
+            {% for instructor in instructors %}
+            <div class="col-md-6 col-lg-4 mb-4">
+                <div class="card h-100 instructor-card">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <h5 class="card-title mb-0">
+                                {{ instructor.user.first_name }} {{ instructor.user.last_name }}
+                            </h5>
+                            <span class="badge bg-success">
+                                <i class="bi bi-star-fill"></i> {{ "%.1f"|format(instructor.rating) }}
+                            </span>
+                        </div>
+
+                        <p class="text-muted mb-2">
+                            <i class="bi bi-geo-alt"></i> {{ instructor.user.city }}, {{ instructor.user.country }}
+                        </p>
+
+                        {% if instructor.ski_resort %}
+                        <p class="text-muted mb-2">
+                            <i class="bi bi-signpost"></i> {{ instructor.ski_resort }}
+                        </p>
+                        {% endif %}
+
+                        <p class="card-text">
+                            <strong>{{ "%.2f"|format(instructor.hourly_rate) }}€</strong> / Stunde
+                        </p>
+
+                        {% if instructor.bio %}
+                        <p class="card-text">{{ instructor.bio[:100] }}...</p>
+                        {% endif %}
+
+                        <div class="mb-2">
+                            {% for lang in instructor.languages.split(',') %}
+                            <span class="badge bg-secondary me-1">{{ lang }}</span>
+                            {% endfor %}
+                        </div>
+
+                        <div class="mb-3">
+                            {% for level in instructor.ski_levels.split(',') %}
+                            <span class="badge bg-info me-1">{{ level }}</span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <div class="card-footer bg-white">
+                        <a href="{{ url_for('instructor_profile', id=instructor.id) }}"
+                           class="btn btn-primary w-100">
+                            Profil ansehen & buchen
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="col-12">
+                <div class="alert alert-info text-center">
+                    <i class="bi bi-info-circle"></i> Keine Skilehrer gefunden. Bitte passen Sie Ihre Suchkriterien an.
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
